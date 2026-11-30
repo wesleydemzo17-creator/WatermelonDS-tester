@@ -5,9 +5,9 @@ import java.net.Inet4Address
 import java.net.NetworkInterface
 
 /**
- * Servidor WFC proprio, rodando no celular. Fase A: DNS + conntest + NAS + GPCM + GPSP.
- * Fase B (proxima): QR2 (27900), Server Browser (28910) e NATNEG (27901), que o Wi-Fi Club usa
- * para os dois jogos se acharem e se conectarem direto.
+ * Servidor WFC proprio, rodando no celular: DNS + conntest + NAS + GPCM + GPSP (fase A) e
+ * QR2 (27900), Server Browser (28910) e NATNEG (27901), que o Wi-Fi Club usa para os jogos
+ * se acharem e se conectarem direto (fase B).
  *
  * As portas 53 e 80 sao fixas no DS. Como app comum nao pode abrir portas < 1024, o servidor usa
  * portas altas e o [RootRedirect] (com root) desvia 53 -> dnsPort e 80 -> httpPort.
@@ -19,12 +19,19 @@ class WfcServer(
     val httpPort: Int = 8080,
     val gpcmPort: Int = 29900,
     val gpspPort: Int = 29901,
+    val qrPort: Int = 27900,
+    val sbPort: Int = 28910,
+    val natnegPort: Int = 27901,
 ) {
     val db = WfcDb(dataDir?.let { File(it, "wfc.db") })
     private val dns = DnsServer(dnsPort, log)
     private val http = NasHttpServer(httpPort, db, log)
     val gpcm = GpcmServer(gpcmPort, db, log, publicIpFor = ::publicIp)
     private val gpsp = GpspServer(gpspPort, db, log)
+    val matches = MatchRegistry()
+    private val qr = QrServer(qrPort, matches, db, log, ::publicIp)
+    private val sb = ServerBrowser(sbPort, matches, qr, log, ::publicIp)
+    private val natneg = NatNegServer(natnegPort, matches, log, ::publicIp)
     @Volatile var running = false; private set
 
     fun start() {
@@ -35,6 +42,9 @@ class WfcServer(
             http.start(); started += http::stop
             gpcm.start(); started += gpcm::stop
             gpsp.start(); started += gpsp::stop
+            qr.start(); started += qr::stop
+            sb.start(); started += sb::stop
+            natneg.start(); started += natneg::stop
             running = true
         } catch (e: Exception) {
             started.forEach { runCatching { it() } }
@@ -44,6 +54,7 @@ class WfcServer(
 
     fun stop() {
         runCatching { dns.stop() }; runCatching { http.stop() }; runCatching { gpcm.stop() }; runCatching { gpsp.stop() }
+        runCatching { qr.stop() }; runCatching { sb.stop() }; runCatching { natneg.stop() }
         running = false
     }
 

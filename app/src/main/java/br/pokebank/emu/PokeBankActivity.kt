@@ -151,6 +151,9 @@ private fun PokeBankScreen() {
             val online = srv?.online() ?: emptyList()
             if (online.isEmpty()) Text("Ninguem conectado.", fontSize = 12.sp)
             online.forEach { p -> Text("${p.name.ifBlank { "?" }} - ${p.game} - ${p.friendCode} - ${p.status} (${p.ip})", fontSize = 13.sp) }
+            val open = srv?.matches?.all() ?: emptyList()
+            Text("Partidas abertas (Wi-Fi Club): ${open.size}", fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp))
+            open.forEach { h -> Text("${h.fields["ingamesn"] ?: "?"} - ${h.gameId} - pid ${h.fields["dwc_pid"] ?: "?"}", fontSize = 13.sp) }
             Text("Codigos de amigo (para o Pal Pad)", fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp))
             val profiles = srv?.db?.profiles() ?: emptyList()
             if (profiles.isEmpty()) Text("Nenhum ainda. Conecte cada jogo uma vez.", fontSize = 12.sp)
