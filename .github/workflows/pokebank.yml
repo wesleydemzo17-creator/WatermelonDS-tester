@@ -1,0 +1,63 @@
+# Build do fork PokeBank (WatermelonDS + PokeBank). Nao precisa de chave secreta:
+# gera o APK de debug (assinado com a chave de debug do Android).
+name: PokeBank build
+
+on:
+  push:
+    branches: [ 'pokebank' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: zulu
+          cache: gradle
+
+      - name: Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: NDK
+        run: yes | sdkmanager --install "ndk;28.0.13004108" > /dev/null
+
+      - name: Rust (para o librashader)
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustc --version
+
+      - name: Compilar APK (gitHub / prod / debug)
+        run: |
+          chmod +x ./gradlew
+          ./gradlew --no-daemon :app:assembleGitHubProdDebug
+
+      - name: Publicar na branch pokebank-builds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APK=$(ls app/build/outputs/apk/gitHubProd/debug/*.apk | head -1)
+          mkdir pub && cp "$APK" pub/watermelonds-pokebank.apk
+          cd pub
+          printf 'Compilado de %s em %s\n' "${{ github.sha }}" "$(date -u)" > BUILD.txt
+          git init -q -b pokebank-builds
+          git config user.name github-actions && git config user.email github-actions@users.noreply.github.com
+          git add . && git commit -q -m "Build ${{ github.sha }}"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}" pokebank-builds
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: watermelonds-pokebank
+          path: app/build/outputs/apk/gitHubProd/debug/*.apk
+          if-no-files-found: ignore
