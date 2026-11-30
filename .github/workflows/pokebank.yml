@@ -25,11 +25,12 @@ jobs:
           distribution: zulu
           cache: gradle
 
-      - name: Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: NDK
-        run: yes | sdkmanager --install "ndk;28.0.13004108" > /dev/null
+      - name: NDK (o SDK do Android ja vem no runner)
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" --install "ndk;28.0.13004108" "cmake;3.22.1" > /dev/null
+          ls "$ANDROID_HOME/ndk"
 
       - name: Rust (para o librashader)
         run: |
