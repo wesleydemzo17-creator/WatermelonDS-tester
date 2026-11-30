@@ -75,6 +75,12 @@
         app:showAsAction="never" />
 
     <item
+        android:id="@+id/action_pokebank"
+        android:title="PokeBank WFC (Wi-Fi Club local)"
+        android:orderInCategory="3"
+        app:showAsAction="never" />
+
+    <item
         android:id="@+id/action_dsiware_manager"
         android:title="@string/dsiware_manager"
         android:orderInCategory="3"

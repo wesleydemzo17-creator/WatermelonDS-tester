@@ -325,6 +325,10 @@ class RomListActivity : AppCompatActivity() {
                 viewModel.toggleViewMode()
                 return true
             }
+            R.id.action_pokebank -> {
+                startActivity(android.content.Intent(this, br.pokebank.emu.PokeBankActivity::class.java))
+                return true
+            }
             R.id.action_sort_alphabetically -> {
                 viewModel.setRomSorting(SortingMode.ALPHABETICALLY)
                 return true

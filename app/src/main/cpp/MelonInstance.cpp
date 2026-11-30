@@ -38,6 +38,7 @@
 #include "NDSCart.h"
 #include "VulkanContext.h"
 #include "net/Net_Slirp.h"
+#include "pokebank/PokeBankNet.h"
 #include "Platform.h"
 #include "SDCardArgsBuilder.h"
 
@@ -3818,6 +3819,7 @@ u32 MelonInstance::runFrame(bool frameskipSolicitado, u64 wmFrameDeadline)
     processExactLiveGuideBeforeRunFrame();
     nds->TraceWMFrameBoundary(MelonDSAndroid::internalFilesDir);
     u32 nLines = nds->RunFrame(wmFrameDeadline);
+    pokebank::OnFrame(nds->MainRAM, nds->MainRAMMask + 1); // PokeBank: patch NoSSL na memoria
     if (lowLatencyEnabled && currentRenderer == Renderer::Vulkan)
     {
         if (auto* renderer2D = dynamic_cast<GPU2D::SoftRenderer*>(&nds->GPU.GetRenderer2D()))

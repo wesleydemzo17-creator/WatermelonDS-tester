@@ -38,6 +38,11 @@ jobs:
           rustup default stable
           rustc --version
 
+      - name: Testes nativos do PokeBank
+        run: |
+          g++ -std=c++20 -Wall -Wextra -Werror -I app/src/main/cpp/pokebank -I melonDS-android-lib/src \
+              pokebank-tests/native_test.cpp app/src/main/cpp/pokebank/PokeBankCore.cpp -o /tmp/pb && /tmp/pb
+
       - name: Compilar APK (gitHub / prod / debug)
         run: |
           chmod +x ./gradlew

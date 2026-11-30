@@ -31,6 +31,7 @@
 #include "retroachievements/RetroAchievementsManager.h"
 #include "net/Net.h"
 #include "net/Net_Slirp.h"
+#include "pokebank/PokeBankNet.h"
 #include <fstream>
 #include <mutex>
 #include "MultiplayerSession.h"
@@ -486,7 +487,8 @@ namespace MelonDSAndroid
         ResetRenderer3DDebugControls();
 
         net = std::make_shared<Net>();
-        net->SetDriver(std::make_unique<Net_Slirp>([](const u8* data, int len) {
+        // PokeBank: Net_Slirp envolvido pelo driver que liga o jogo ao servidor WFC local.
+        net->SetDriver(std::make_unique<pokebank::PokeBankNetDriver>([](const u8* data, int len) {
             net->RXEnqueue(data, len);
         }));
     }

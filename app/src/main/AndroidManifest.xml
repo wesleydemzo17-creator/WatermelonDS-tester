@@ -17,7 +17,9 @@
     <uses-permission android:name="android.permission.NEARBY_WIFI_DEVICES" android:usesPermissionFlags="neverForLocation" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.CAMERA" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" tools:node="remove" />
+    <!-- PokeBank: o servidor WFC roda como servico em primeiro plano enquanto voce joga -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
 
     <uses-feature android:glEsVersion="0x00030000" android:required="true" />
 
@@ -260,5 +262,20 @@
         <service
             android:name="androidx.work.impl.foreground.SystemForegroundService"
             tools:node="remove" />
+
+        <!-- PokeBank -->
+        <activity
+            android:name="br.pokebank.emu.PokeBankActivity"
+            android:exported="false"
+            android:label="PokeBank WFC"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
+        <service
+            android:name="br.pokebank.emu.PokeBankWfcService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Servidor local Nintendo WFC para o emulador e consoles na mesma rede" />
+        </service>
     </application>
 </manifest>
